@@ -139,3 +139,27 @@ export default function Landing() {
     </div>
   );
 }
+// import { motion } from "framer-motion";
+// import Button from "../component/button.jsx";
+// import { useNavigate } from "react-router-dom";
+
+// export default function Home() {
+//   const navigate = useNavigate();
+
+//   return (
+//     <motion.div
+//       initial={{ opacity: 0, y: 50 }}
+//       animate={{ opacity: 1, y: 0 }}
+//       transition={{ duration: 1 }}
+//       className="p-10 text-center"
+//     >
+//       <h1 className="text-4xl font-bold text-purple-700">Welcome to HVAC Platform</h1>
+//       <p className="mt-4 text-gray-600">Book technicians, request quotations, manage payments — all in one place.</p>
+//       <div className="mt-6">
+//         <Button onClick={() => navigate("/services")}>
+//           Explore Services
+//         </Button>
+//       </div>
+//     </motion.div>
+//   );
+// }

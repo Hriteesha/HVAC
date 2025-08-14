@@ -21,8 +21,18 @@ export default function Login() {
 
       const token = res.data.token || res.data.access_token;
       if (token) localStorage.setItem("token", token);
-      const user_Id = res.data.user?.id;
-      navigate(`/dashboard/${user_Id}`);
+      const user_Id = res.data.user?.id || res.data.user?._id; 
+      console.log(user_Id)
+      if (user_Id) {
+        localStorage.setItem("userId", res.data.user.id || res.data.user._id);  
+      }else {
+        setError("Login failed: No user id received");
+        return;
+      }
+      console.log("Login response:", res.data);
+
+      navigate(`/Dashboard/${user_Id}`);
+
     } catch (err) {
       setError(err.response?.data?.message || err.message || "Login failed");
     } finally {

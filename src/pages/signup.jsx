@@ -4,48 +4,59 @@ import Input from "../component/input.jsx";
 import Button from "../component/button.jsx";
 import api from "../api/axios";
 import Logo from "../component/Logo.jsx";
-// import Landing from "./Landing.jsx";
 
 export default function Signup() {
   const [isBusiness, setIsBusiness] = useState(false);
   const [form, setForm] = useState({
-    name: "", email: "",mob_no:"", password: "", businessName: "", businessReg: ""
+    name: "",
+    email: "",
+    mob_no: "",
+    password: "",
+    businessName: "",
+    businessReg: ""
   });
-  const [loading,setLoading]=useState(false);
-  const [error,setError]=useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
-  const onChange = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }));
+  const onChange = (k) => (e) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
 
-async function handleSubmit(e) {
-  e.preventDefault();
-  setLoading(true);
-  setError(null);
-  try {
-    const payload = {
-      name: form.name,
-      email: form.email,
-      mob_no: form.mob_no,
-      password: form.password,
-      user_type: isBusiness ? "business" : "individual",
-      organization_name: isBusiness ? form.businessName : undefined,
-      registration_number: isBusiness ? form.businessReg : undefined,
-    };
-    const res = await api.post("/auth/register", payload);
-    console.log("Signup response:", res.data);
-    if (res.data.user?.id) {
-      navigate(`/dashboard/${res.data.user.id}`);
-    } else {
-      setError("Signup failed: No user id received");
-    }
-  } catch (err) {
-    setError(err.response?.data?.message || err.message || "Signup failed");
-  } finally {
-    setLoading(false);
-  }
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const payload = {
+        name: form.name,
+        email: form.email,
+        mob_no: form.mob_no, 
+        password: form.password,
+        user_type: isBusiness ? "business" : "individual",
+        organization_name: isBusiness ? form.businessName : undefined,
+        registration_number: isBusiness ? form.businessReg : undefined,
+      };
+
+     const res = await api.post("/auth/register", payload);
+// console.log("Full signup response:", res.data);
+
+if (res.data?.user?.id) {
+  // console.log("Navigating to dashboard with ID:", res.data.user.id);
+  navigate(`/dashboard/${res.data.user.id}`);
+} else {
+  console.error("User ID missing in response:", res.data);
+  setError("Signup failed: No user id received from server");
 }
 
-   return (
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || "Signup failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-tr from-purple-900 via-indigo-900 to-pink-700 px-6">
       <div className="max-w-lg w-full bg-white rounded-3xl shadow-2xl p-10 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-40 h-40 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
@@ -93,7 +104,6 @@ async function handleSubmit(e) {
               label="Full Name"
               value={form.name}
               onChange={onChange("name")}
-              className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
               required
             />
             <Input
@@ -102,28 +112,22 @@ async function handleSubmit(e) {
               type="email"
               value={form.email}
               onChange={onChange("email")}
-              className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
               required
             />
-               {!isBusiness && (
-              <Input
-                id="mob_no"
-                label="Mobile Number"
-                type="tel"
-                value={form.mob_no}
-                onChange={onChange("mob_no")}
-                className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
-                required={!isBusiness}
-              />
-            )}
-
+            <Input
+              id="mob_no"
+              label="Mobile Number"
+              type="tel"
+              value={form.mob_no}
+              onChange={onChange("mob_no")}
+              required
+            />
             <Input
               id="password"
               label="Password"
               type="password"
               value={form.password}
               onChange={onChange("password")}
-              className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
               required
             />
 
@@ -134,16 +138,14 @@ async function handleSubmit(e) {
                   label="Organization Name"
                   value={form.businessName}
                   onChange={onChange("businessName")}
-                  className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
-                  required={isBusiness}
+                  required
                 />
                 <Input
                   id="businessReg"
                   label="Registration Number"
                   value={form.businessReg}
                   onChange={onChange("businessReg")}
-                  className="rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
-                  required={isBusiness}
+                  required
                 />
               </>
             )}
@@ -151,7 +153,7 @@ async function handleSubmit(e) {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 via-pink-600 to-red-500 hover:from-pink-600 hover:via-red-600 hover:to-purple-600 text-white font-bold py-3 rounded-2xl shadow-lg transform transition-transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-gradient-to-r from-purple-600 via-pink-600 to-red-500 text-white font-bold py-3 rounded-2xl"
             >
               {loading ? "Creating..." : "Create Account"}
             </Button>
@@ -168,22 +170,12 @@ async function handleSubmit(e) {
 
       <style>{`
         @keyframes blob {
-          0%, 100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          33% {
-            transform: translate(30px, -50px) scale(1.1);
-          }
-          66% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
+          0%, 100% { transform: translate(0,0) scale(1); }
+          33% { transform: translate(30px, -50px) scale(1.1); }
+          66% { transform: translate(-20px, 20px) scale(0.9); }
         }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
       `}</style>
     </div>
   );
